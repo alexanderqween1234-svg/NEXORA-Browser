@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#17191f">
+<title>NEXORA Browser</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#17191f;--panel:#252832;--panel2:#30343e;--line:#393e49;--txt:#f2f4f8;--muted:#aab2c1;--blue:#8ab4f8}
+body{background:var(--bg);color:var(--txt);font-family:Arial,sans-serif;min-height:100vh}
+.home-brand{width:32px;height:36px;flex-shrink:0}
+.home-brand span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#36a4ff,#7650ef 58%,#d34de8);color:#fff;font-size:16px;font-weight:900;box-shadow:0 2px 10px #735bff55}
+#homePage{padding-top:14px}
+
+button{color:inherit;font:inherit;cursor:pointer}
+/* Compact Chrome-style Top Bar so the URL/Address box has maximum width */
+.topbar{height:56px;display:flex;align-items:center;gap:4px;padding:0 5px;background:#191b21;border-bottom:1px solid #262a34;position:sticky;top:0;z-index:4}
+.menu-label{font-size:14px!important;width:auto!important;color:var(--txt)!important}
+body.desktop-preview main{max-width:1000px}
+.ibtn{width:30px;height:34px;border:0;background:transparent;font-size:20px;display:grid;place-items:center;flex-shrink:0;border-radius:50%}
+.ibtn:active{background:#343844}
+.address{height:40px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:22px;background:#30343d;flex:1;min-width:0}
+.address span{color:#bdc9dc;font-size:13px;flex-shrink:0}
+.address input{width:100%;min-width:0;background:none;border:0;outline:0;color:white;font-size:14px}
+/* Compact Chrome-like square tab counter & tight right controls */
+.top-right-controls{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.tabcount{height:22px;min-width:22px;padding:0 4px;border:1.8px solid #d9deea;border-radius:6px;background:transparent;font-size:11px;font-weight:bold;display:grid;place-items:center;flex-shrink:0;margin:0 2px}
+.tabcount:active{background:#343844}
+.plus-btn{width:28px;height:34px;font-size:19px}
+.menu-btn{width:26px;height:34px;font-size:21px}
+
+main{max-width:680px;margin:auto;padding:0 19px 45px}
+.search{height:57px;border-radius:32px;background:#30343d;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;margin:13px 0 14px}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:15px}
+.search input::placeholder{color:#b8c0ce}
+.search .s-icon{width:36px;height:38px;background:transparent;border:0;display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.search .s-icon:active{background:#3e434f}
+.search .go{background:var(--blue);color:#14213b;border:0;border-radius:22px;width:42px;height:42px;display:grid;place-items:center;font-size:18px;font-weight:bold;flex-shrink:0}
+.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.heading b{font-size:14px;letter-spacing:.5px}
+.heading span{font-size:11px;color:var(--muted)}
+.sites{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 7px}
+.site{border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;min-width:0}
+.siteicon{height:51px;width:51px;border-radius:18px;background:#292d37;display:grid;place-items:center}
+.siteicon img{height:27px;width:27px;object-fit:contain}
+.siteicon .plus{font-size:29px;color:#dce4f3;font-weight:300}
+.site:active .siteicon{background:#424957}
+.site small{font-size:10px;color:var(--muted)}
+.section{margin-top:24px}
+.info{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:17px}
+.info p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Three-dot menu */
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:10;justify-content:flex-end;align-items:flex-start}
+.menu{width:min(340px,92%);max-height:90vh;overflow:auto;background:#272b34;border:1px solid #3c4250;margin:9px 8px;border-radius:22px;padding:14px;box-shadow:0 12px 45px #000b}
+.menuhead{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px}
+.menuhead b{letter-spacing:2px;font-size:13px;color:#dbe3f3}
+.menu-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1e2129;padding:8px;border-radius:14px;margin-bottom:10px}
+.menu-quick button{border:0;background:transparent;padding:8px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#cfd8ea}
+.menu-quick button:active{background:#343946}
+.menu-quick svg{width:20px;height:20px}
+.menurow{width:100%;border:0;background:transparent;display:flex;align-items:center;gap:14px;text-align:left;padding:11px 9px;border-radius:12px;font-size:14px}
+.menurow:active{background:#3b414f}
+.mico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.mico svg{width:18px;height:18px}
+.mdivider{height:1px;background:#3e4452;margin:7px 0}
+.close{width:100%;background:#465a85;border:0;border-radius:12px;padding:12px;margin-top:10px;font-weight:bold}
+
+/* Dialogs & Lens options */
+.dialog{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:20px}
+.dialogbox{width:100%;max-width:360px;background:#292e38;border:1px solid #424957;border-radius:20px;padding:20px}
+.dialogbox h3{margin-bottom:15px}
+.dialogbox input{width:100%;padding:13px;border:1px solid #4a5363;border-radius:10px;background:#171b24;color:white;outline:none;margin:7px 0}
+.action{width:100%;border:0;background:#7198ed;color:#101a30;border-radius:10px;padding:12px;margin-top:10px;font-weight:bold}
+.secondary{background:#3b424f;color:white}
+.entry{padding:12px 4px;border-bottom:1px solid #454b56;font-size:13px;overflow-wrap:anywhere}
+.entry small{display:block;color:var(--muted);margin-top:5px}
+.shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.shortcut-choice{min-width:0;min-height:76px;border:1px solid #454b58;border-radius:13px;background:#20242d;color:#f2f4f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;font-size:11px}
+.shortcut-choice img{width:27px;height:27px;object-fit:contain}
+.shortcut-choice:active{background:#414958}
+
+.lens-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.lens-card{background:#1f232c;border:1px solid #434b5c;border-radius:16px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.lens-card:active{background:#353c4b}
+.lens-badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.lens-card b{font-size:14px}
+.lens-card small{font-size:11px;color:var(--muted)}
+@media(max-width:380px){main{padding-left:13px;padding-right:13px}.sites{gap:10px 3px}.siteicon{width:46px;height:46px}}
+
+.hero-banner{margin:12px 0 8px;display:flex;align-items:center;justify-content:center}
+.hero-box{width:100%;max-width:340px;height:86px;border-radius:18px;background:#1d212b;border:1px solid #343a48;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 16px #0005}
+.hero-box img{width:100%;height:100%;object-fit:cover;display:block}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+<button class="ibtn home-brand" onclick="home()" aria-label="NEXORA Home"><span>N</span></button>
+<div class="address">
+<span>◈</span>
+<input id="address" placeholder="Search or enter address"
+onkeydown="if(event.key==='Enter')goAddress()">
+</div>
+<div class="top-right-controls">
+  <button class="tabcount" id="tabCount" onclick="showTabs()" aria-label="Tabs">1</button>
+  <button class="ibtn plus-btn" onclick="newTab()" aria-label="New tab">＋</button>
+  <button class="ibtn menu-btn" onclick="openMenu()" aria-label="Menu">⋮</button>
+</div>
+</header>
+
+<main id="homePage">
+<section class="hero-banner" aria-label="NEXORA Featured Artwork">
+  <div class="hero-box">
+    <img src="data:image/png;base64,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" alt="Cute Cat and Bird">
+  </div>
+</section>
+
+<form class="search" onsubmit="search(event)">
+<button type="button" class="s-icon" onclick="document.getElementById('query').focus()" aria-label="Search">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8c0ce" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+</button>
+<input id="query" placeholder="Search the web..." autocomplete="off">
+<!-- Google-style Colorful Voice Mic Icon -->
+<button type="button" class="s-icon" onclick="voice()" aria-label="Voice Search" title="Voice Search">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <rect x="9" y="2" width="6" height="11" rx="3" fill="#4285F4"/>
+    <path d="M5 10.5C5 14.366 8.134 17.5 12 17.5C15.866 17.5 19 14.366 19 10.5" stroke="#EA4335" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M5 10.5C5 14.366 8.134 17.5 12 17.5" stroke="#FBBC05" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="12" y1="17.5" x2="12" y2="21.5" stroke="#34A853" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="8.5" y1="21.5" x2="15.5" y2="21.5" stroke="#34A853" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</button>
+<!-- Google Lens Style Icon -->
+<button type="button" class="s-icon" onclick="openLensMenu()" aria-label="NEXORA Lens" title="Search with Lens">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M4 9V7C4 5.34315 5.34315 4 7 4H9" stroke="#EA4335" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M15 4H17C18.6569 4 20 5.34315 20 7V9" stroke="#FBBC05" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 15V17C20 18.6569 18.6569 20 17 20H15" stroke="#34A853" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M9 20H7C5.34315 20 4 18.6569 4 17V15" stroke="#4285F4" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="3.2" fill="#4285F4"/>
+    <circle cx="17.2" cy="17.2" r="1.4" fill="#34A853"/>
+  </svg>
+</button>
+<button class="go" type="submit" aria-label="Go">➜</button>
+</form>
+
+<section>
+<div class="heading">
+<b>YOUR FAVOURITES</b>
+<span>QUICK ACCESS</span>
+</div>
+<div class="sites" id="sites"></div>
+</section>
+
+<section class="section">
+<div class="heading">
+<b>WELCOME TO NEXORA</b>
+<span>YOUR BROWSER</span>
+</div>
+<div class="info">
+<p>Your digital world, one place. Search, explore and organise your favourite websites with NEXORA.</p>
+</div>
+</section>
+</main>
+
+<!-- Hidden inputs for Lens Camera & Storage Upload -->
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="galleryInput" accept="image/*" hidden>
+
+<!-- Main three-dot menu -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeMenu()">
+<div class="menu">
+<div class="menuhead">
+<b>NEXORA MENU</b>
+<button class="ibtn" onclick="closeMenu()">✕</button>
+</div>
+
+<!-- Top Navigation Quick Controls inside Menu -->
+<div class="menu-quick">
+  <button onclick="closeMenu();goBack()" title="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    <span>Back</span>
+  </button>
+  <button onclick="closeMenu();goForward()" title="Forward">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    <span>Forward</span>
+  </button>
+  <button onclick="closeMenu();bookmarkCurrent()" title="Add Bookmark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fbbc05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span>Bookmark</span>
+  </button>
+  <button onclick="location.reload()" title="Reload">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#34a853" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <span>Reload</span>
+  </button>
+</div>
+
+<button class="menurow" onclick="newTab()">
+  <span class="mico" style="background:#263859;color:#6ea8fe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+  New tab
+</button>
+<button class="menurow" onclick="privateTab()">
+  <span class="mico" style="background:#3a2b52;color:#c084fc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/><circle cx="12" cy="11" r="2.5"/></svg></span>
+  Private tab preview
+</button>
+<button class="menurow" onclick="showDialog('Tab group','Tab grouping is a preview. Full tab groups require the native Android browser app.')">
+  <span class="mico" style="background:#243d47;color:#5eead4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+  Add tab to new group
+</button>
+
+<div class="mdivider"></div>
+
+<button class="menurow" onclick="showPage('History')">
+  <span class="mico" style="background:#243952;color:#60a5fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+  History
+</button>
+<button class="menurow" onclick="downloadCurrent();showPage('Downloads')">
+  <span class="mico" style="background:#1f3f35;color:#34d399"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+  Downloads
+</button>
+<button class="menurow" onclick="showPage('Bookmarks')">
+  <span class="mico" style="background:#46381e;color:#fbbf24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+  Bookmarks
+</button>
+<button class="menurow" onclick="showTabs()">
+  <span class="mico" style="background:#2b3550;color:#93c5fd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><line x1="4" y1="10" x2="20" y2="10"/></svg></span>
+  Recent tabs
+</button>
+<button class="menurow" onclick="siteControls()">
+  <span class="mico" style="background:#2b3d4f;color:#38bdf8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+  Site controls
+</button>
+
+<div class="mdivider"></div>
+
+<button class="menurow" onclick="sharePage()">
+  <span class="mico" style="background:#223c4a;color:#22d3ee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+  Share
+</button>
+<button class="menurow" onclick="findPage()">
+  <span class="mico" style="background:#373252;color:#a78bfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
+  Find in page
+</button>
+<button class="menurow" onclick="translatePage()">
+  <span class="mico" style="background:#223854;color:#60a5fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg></span>
+  Translate
+</button>
+<button class="menurow" onclick="readingMode()">
+  <span class="mico" style="background:#3e3326;color:#fdba74"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+  Reading mode
+</button>
+<button class="menurow" onclick="installShortcut()">
+  <span class="mico" style="background:#213e38;color:#2dd4bf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+  Install / create shortcut
+</button>
+<button class="menurow" onclick="toggleDesktop()">
+  <span class="mico" style="background:#273852;color:#7dd3fc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+  <span class="menu-label">Desktop site</span>
+  <input id="desktopToggle" type="checkbox" onclick="event.stopPropagation();toggleDesktop(this.checked)" style="margin-left:auto;width:18px;height:18px">
+</button>
+<button class="menurow" onclick="showPage('VPN')">
+  <span class="mico" style="background:#213d47;color:#34d399"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3.6" y1="9" x2="20.4" y2="9"/><line x1="3.6" y1="15" x2="20.4" y2="15"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/></svg></span>
+  NEXORA VPN
+</button>
+<button class="menurow" onclick="showPage('Settings')">
+  <span class="mico" style="background:#333947;color:#cbd5e1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+  Settings
+</button>
+
+<div class="mdivider"></div>
+
+<!-- Delete Browsing Data with Trash Can Icon -->
+<button class="menurow" onclick="clearData()" style="color:#fca5a5">
+  <span class="mico" style="background:#4b2329;color:#f87171"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span>
+  Delete browsing data
+</button>
+<button class="menurow" onclick="alert('NEXORA version 1.5 — Browser interface preview')">
+  <span class="mico" style="background:#263854;color:#93c5fd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+  About NEXORA
+</button>
+<button class="menurow" onclick="showDialog('Help & feedback','NEXORA is currently a browser-style web app. Send feedback by describing the issue to its developer.')">
+  <span class="mico" style="background:#2b3a4a;color:#94a3b8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+  Help &amp; feedback
+</button>
+
+<button class="close" onclick="closeMenu()">Close</button>
+</div>
+</div>
+
+<!-- Pages and dialogs -->
+<div class="dialog" id="dialog" onclick="if(event.target===this)closeDialog()">
+<div class="dialogbox">
+<h3 id="dialogTitle">NEXORA</h3>
+<div id="dialogContent"></div>
+<button class="action" onclick="closeDialog()">Done</button>
+</div>
+</div>
+
+<script>
+const defaults=[
+['google.com','Google','https://www.google.com'],
+['youtube.com','YouTube','https://www.youtube.com'],
+['facebook.com','Facebook','https://www.facebook.com'],
+['wikipedia.org','Wikipedia','https://www.wikipedia.org']
+];
+
+function getSites(){
+return JSON.parse(localStorage.getItem('nxSites')||'null')||defaults;
+}
+function renderSites(){
+let s=getSites();
+let tiles=s.map((x,i)=>`
+<button class="site" onclick="openSite(${i})" aria-label="Open ${escapeHTML(x[1])}">
+<span class="siteicon">
+<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(x[0])}&sz=128" alt="" onerror="this.style.display='none'">
+</span>
+</button>`);
+tiles.splice(Math.min(4,tiles.length),0,`
+<button class="site add-shortcut" onclick="addSite()" aria-label="Add shortcut">
+<span class="siteicon"><span class="plus">＋</span></span>
+</button>`);
+document.getElementById('sites').innerHTML=tiles.join('');
+}
+function openSite(i){
+let s=getSites()[i];
+window.open(s[2],'_blank');
+}
+function addSite(){
+closeMenu();
+const choices=[
+['github.com','GitHub','https://www.github.com'],
+['instagram.com','Instagram','https://www.instagram.com'],
+['chatgpt.com','ChatGPT','https://chatgpt.com'],
+['duckduckgo.com','DuckDuckGo','https://duckduckgo.com'],
+['x.com','X','https://x.com'],
+['tiktok.com','TikTok','https://www.tiktok.com'],
+['reddit.com','Reddit','https://www.reddit.com'],
+['amazon.com','Amazon','https://www.amazon.com'],
+['netflix.com','Netflix','https://www.netflix.com'],
+['pinterest.com','Pinterest','https://www.pinterest.com'],
+['linkedin.com','LinkedIn','https://www.linkedin.com'],
+['spotify.com','Spotify','https://www.spotify.com'],
+['telegram.org','Telegram','https://web.telegram.org'],
+['whatsapp.com','WhatsApp','https://web.whatsapp.com'],
+['custom','Add website manually','']
+];
+let html='<div class="shortcut-picker"><p style="color:#aab2c1;font-size:12px;margin-bottom:12px">Choose a website to add to your favourites.</p><div class="shortcut-grid">';
+choices.forEach((x,i)=>{
+ html+=`<button class="shortcut-choice" onclick="chooseShortcut(${i})"><img src="${x[0]==='custom'?'':`https://www.google.com/s2/favicons?domain=${encodeURIComponent(x[0])}&sz=128`}" onerror="this.style.display='none'"><span>${x[1]}</span></button>`;
+});
+html+='</div></div>';
+window.nxShortcutChoices=choices;
+showDialog('Add shortcut',html);
+}
+function chooseShortcut(i){
+let x=window.nxShortcutChoices[i];
+if(!x)return;
+if(x[0]==='custom'){
+ closeDialog();
+ let name=prompt('Website name:');
+ if(!name)return;
+ let url=prompt('Website address (example.com):');
+ if(!url)return;
+ url=url.replace(/^https?:\/\//,'');
+ x=[url,name,'https://'+url];
+}
+let sites=getSites();
+if(sites.some(s=>s[0]===x[0])){showDialog('Already added',x[1]+' is already in your favourites.');return;}
+sites.push(x);
+localStorage.setItem('nxSites',JSON.stringify(sites));
+closeDialog();
+renderSites();
+}
+
+/* Lens Popup Menu: Camera & Mobile Storage Upload */
+function openLensMenu(){
+  let html = `
+    <p style="color:#aab2c1;font-size:12px;margin-bottom:14px">Search with NEXORA Lens using your camera or an image from storage.</p>
+    <div class="lens-options">
+      <button class="lens-card" onclick="triggerLensCamera()">
+        <span class="lens-badge" style="background:#263859;color:#60a5fa">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <b>Camera</b>
+        <small>Take a photo</small>
+      </button>
+      <button class="lens-card" onclick="triggerLensUpload()">
+        <span class="lens-badge" style="background:#213e38;color:#34d399">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </span>
+        <b>Upload</b>
+        <small>From storage</small>
+      </button>
+    </div>
+  `;
+  showDialog('NEXORA Lens', html);
+}
+function triggerLensCamera(){
+  closeDialog();
+  document.getElementById('cameraInput').click();
+}
+function triggerLensUpload(){
+  closeDialog();
+  document.getElementById('galleryInput').click();
+}
+function handleLensFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    showDialog('Image Selected', `
+      <img src="${ev.target.result}" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:10px;background:#17191f">
+      <p style="font-size:13px;color:#dce4f3;margin-bottom:8px">${escapeHTML(file.name)}</p>
+      <button class="action secondary" onclick="window.open('https://lens.google.com/upload','_blank')">Open Google Lens</button>
+    `);
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+document.getElementById('cameraInput').onchange = handleLensFile;
+document.getElementById('galleryInput').onchange = handleLensFile;
+
+function search(e){
+e.preventDefault();
+let q=document.getElementById('query').value.trim();
+if(!q)return;
+let url=/^https?:\/\//i.test(q)?q:
+(/^[\w-]+\.[a-z]{2,}([/:?#].*)?$/i.test(q)?'https://'+q:
+'https://duckduckgo.com/?q='+encodeURIComponent(q));
+saveHistory(q,url);
+window.open(url,'_blank');
+}
+function goAddress(){
+let q=document.getElementById('address').value.trim();
+if(!q)return;
+let url=/^https?:\/\//i.test(q)?q:'https://'+q;
+saveHistory(q,url);
+window.open(url,'_blank');
+}
+function saveHistory(q,url){
+let h=JSON.parse(localStorage.getItem('nxHistory')||'[]');
+h.unshift({q,url,date:new Date().toLocaleString()});
+localStorage.setItem('nxHistory',JSON.stringify(h.slice(0,100)));
+}
+function home(){
+document.getElementById('address').value='';
+document.getElementById('query').value='';
+document.getElementById('homePage').style.display='block';
+closeMenu();closeDialog();
+}
+function newTab(){
+closeMenu();
+home();
+let n=Number(localStorage.getItem('nxTabs')||1)+1;
+localStorage.setItem('nxTabs',n);
+document.getElementById('tabCount').textContent=n;
+}
+function privateTab(){
+closeMenu();
+showDialog('Private tab preview','This is only a visual preview. Real private browsing requires native browser controls and privacy protections.');
+}
+function showTabs(){
+closeMenu();
+let n=Number(localStorage.getItem('nxTabs')||1);
+showDialog('Recent tabs','NEXORA home tab<br><br>Open tab count: '+n+'<br><br>Full multi-tab browsing will be built in the Android app.');
+}
+function openMenu(){
+document.getElementById('overlay').style.display='flex';
+}
+function closeMenu(){
+document.getElementById('overlay').style.display='none';
+}
+function showDialog(title,html){
+document.getElementById('dialogTitle').textContent=title;
+document.getElementById('dialogContent').innerHTML=html;
+document.getElementById('dialog').style.display='flex';
+}
+function closeDialog(){
+document.getElementById('dialog').style.display='none';
+}
+function showPage(page){
+closeMenu();
+if(page==='VPN'){
+showDialog('NEXORA VPN','VPN development is planned. No VPN connection is active yet.');
+return;
+}
+if(page==='Settings'){
+showDialog('Settings','<button class="action secondary" onclick="clearData()">Clear browsing data</button><p style="margin-top:15px;color:#abb5c6">NEXORA browser preferences will be developed here.</p>');
+return;
+}
+let key=page==='History'?'nxHistory':page==='Bookmarks'?'nxBookmarks':'nxDownloads';
+let list=JSON.parse(localStorage.getItem(key)||'[]');
+let html=list.length?list.map(x=>'<div class="entry">'+escapeHTML(typeof x==='string'?x:x.q||x.name||'Item')+'<small>'+escapeHTML(typeof x==='string'?'Saved item':x.date||'')+'</small></div>').join(''):'<p style="color:#abb5c6">Nothing here yet.</p>';
+showDialog(page,html);
+}
+function sharePage(){
+closeMenu();
+if(navigator.share){
+navigator.share({title:'NEXORA Browser',url:location.href}).catch(()=>{});
+}else{
+showDialog('Share NEXORA','Copy this address: '+location.href);
+}
+}
+function findPage(){
+closeMenu();
+let q=prompt('Find text on this page:');
+if(q){
+let found=window.find(q);
+if(!found)alert('Text not found.');
+}
+}
+function clearData(){
+if(confirm('Clear NEXORA history, bookmarks and saved shortcuts?')){
+['nxHistory','nxBookmarks','nxDownloads','nxSites'].forEach(k=>localStorage.removeItem(k));
+renderSites();closeDialog();closeMenu();alert('NEXORA local data cleared.');
+}
+}
+function voice(){
+let S=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!S){alert('Voice recognition is not supported here.');return;}
+let r=new S();r.lang='en-US';
+r.onresult=e=>document.getElementById('query').value=e.results[0][0].transcript;
+r.onerror=()=>alert('Microphone permission or voice service unavailable.');
+r.start();
+}
+function goBack(){
+ if(history.length>1) history.back();
+ else alert('No previous page in this tab.');
+}
+function goForward(){history.forward();}
+
+function currentAddress(){
+ return document.getElementById('address').value.trim() || location.href;
+}
+
+function bookmarkCurrent(){
+ let url=currentAddress();
+ let b=JSON.parse(localStorage.getItem('nxBookmarks')||'[]');
+ b.unshift({name:url,date:new Date().toLocaleString()});
+ localStorage.setItem('nxBookmarks',JSON.stringify(b));
+ alert('Saved to NEXORA bookmarks.');
+}
+
+function downloadCurrent(){
+ let data='NEXORA saved link\n'+currentAddress();
+ let blob=new Blob([data],{type:'text/plain'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='nexora-link.txt';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function translatePage(){
+ closeMenu();
+ let url='https://translate.google.com/translate?sl=auto&tl=ur&u='+encodeURIComponent(currentAddress());
+ window.open(url,'_blank');
+}
+
+function readingMode(){
+ closeMenu();
+ let main=document.getElementById('homePage');
+ if(!main){
+  alert('Reading mode is available on the NEXORA home page only in this preview.');
+  return;
+ }
+ main.style.maxWidth=main.style.maxWidth==='900px'?'680px':'900px';
+ main.style.fontSize=main.style.fontSize==='18px'?'':'18px';
+}
+
+function installShortcut(){
+ closeMenu();
+ showDialog('Create shortcut','Use your browser menu and choose “Add to Home screen” to place NEXORA on your phone home screen.');
+}
+
+function siteControls(){
+ closeMenu();
+ showDialog('Site controls','This web version cannot control permissions for other websites. Manage camera, microphone and location permissions in your Android browser settings.');
+}
+
+function toggleDesktop(enabled){
+ let on=typeof enabled==='boolean' ? enabled : !document.body.classList.contains('desktop-preview');
+ document.body.classList.toggle('desktop-preview',on);
+ let cb=document.getElementById('desktopToggle');
+ if(cb) cb.checked=on;
+ showDialog('Desktop site',on
+  ? 'Desktop layout preview enabled for NEXORA only. It cannot change other websites’ user-agent.'
+  : 'Desktop layout preview turned off.');
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+document.getElementById('tabCount').textContent=localStorage.getItem('nxTabs')||1;
+renderSites();
+</script>
+</body>
+</html>
